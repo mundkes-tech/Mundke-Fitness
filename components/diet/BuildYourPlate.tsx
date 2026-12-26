@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { DIET_TYPE_LABELS, PLATE_EXAMPLES, PLATE_PARTS, type PlatePart } from "@/lib/diet";
-import { DIET_TYPES, type DietType } from "@/lib/schemas";
+import { DIET_TYPES, type DietType } from "@/lib/enums";
 
 /*
  * The plate: a 320 unit circle. Vegetables fill the left half, protein the

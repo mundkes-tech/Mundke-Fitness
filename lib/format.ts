@@ -1,4 +1,4 @@
-import type { BillingPeriod, Level } from "@/lib/schemas";
+import type { BillingPeriod, Level } from "@/lib/enums";
 
 const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 const whole = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });

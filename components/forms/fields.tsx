@@ -1,7 +1,7 @@
 import { AlertCircle, Check, ChevronDown } from "lucide-react";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { HONEYPOT_FIELD } from "@/lib/enquiry-schemas";
+import { HONEYPOT_FIELD } from "@/lib/enquiry-fields";
 
 /*
  * Form fields for the dark form panel. Visible labels, 16px text, 48px tall

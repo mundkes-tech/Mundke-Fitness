@@ -19,7 +19,7 @@ import {
 import { gym } from "@/lib/gym";
 import { singleParam } from "@/lib/hash";
 import { useHashTarget } from "@/lib/use-hash-target";
-import { MEAL_TIME_LABELS, type DietGoal, type DietType } from "@/lib/schemas";
+import { MEAL_TIME_LABELS, type DietGoal, type DietType } from "@/lib/enums";
 import { FoodItem, FoodMarkLegend } from "./FoodMark";
 
 type DietExplorerProps = {

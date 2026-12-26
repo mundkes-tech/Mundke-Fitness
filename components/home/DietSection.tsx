@@ -10,7 +10,7 @@ import { getDietPlans } from "@/lib/data";
 import { DIET_LABEL, DIET_SAFETY, DIET_TYPE_LABELS, dietTrialUrl, HABITS, PROTEIN_FOODS, resolveSelection } from "@/lib/diet";
 import { gym, whatsappHref } from "@/lib/gym";
 import { inPageLink } from "@/lib/hash";
-import { DIET_TYPES } from "@/lib/schemas";
+import { DIET_TYPES } from "@/lib/enums";
 
 /**
  * #diet: sample meal ideas, general information and never medical advice

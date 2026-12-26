@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, useTransition, type FormEvent } from "react";
-import { HONEYPOT_FIELD, type EnquiryResult, type FieldErrors } from "@/lib/enquiry-schemas";
+import { HONEYPOT_FIELD, type EnquiryResult, type FieldErrors } from "@/lib/enquiry-fields";
 
 type Values = Record<string, string | boolean>;
 

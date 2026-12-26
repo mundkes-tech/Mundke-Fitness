@@ -12,7 +12,7 @@
  */
 
 import { gym, whatsappHref } from "@/lib/gym";
-import { DIET_GOAL_LABELS, DIET_GOALS, DIET_TYPE_LABELS, DIET_TYPES, type DietGoal, type DietType } from "@/lib/schemas";
+import { DIET_GOAL_LABELS, DIET_GOALS, DIET_TYPE_LABELS, DIET_TYPES, type DietGoal, type DietType } from "@/lib/enums";
 import { buildHash } from "@/lib/hash";
 import { TRIAL_ID } from "@/lib/trial";
 

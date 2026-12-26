@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useMemo } from "react";
+import { useActionState, useEffect, useMemo, useState } from "react";
 import { submitTrialEnquiry, submitTrialForm } from "@/lib/enquiry-actions";
 import {
   addDays,
@@ -9,16 +9,14 @@ import {
   LIMITS,
   optionLabel,
   PREFERRED_TIMES,
-  toFieldErrors,
-  trialSchema,
   type TrialFormState,
   type TrialValues,
-} from "@/lib/enquiry-schemas";
+} from "@/lib/enquiry-fields";
 import { gym } from "@/lib/gym";
 import { singleParam } from "@/lib/hash";
 import { PRIVACY_ID } from "@/lib/sections";
 import { useHashTarget } from "@/lib/use-hash-target";
-import { DIET_TYPE_LABELS, DIET_TYPES, type DietType } from "@/lib/schemas";
+import { DIET_TYPE_LABELS, DIET_TYPES, type DietType } from "@/lib/enums";
 import { gymDate, REFERRAL_OFFER_ID } from "@/lib/offers";
 import { useCurrentMinute } from "@/lib/use-gym-time";
 import { useActiveOffers } from "@/lib/use-offers";
@@ -27,6 +25,36 @@ import { ErrorCount, FormProblemAlert, FormSwap, SubmitButton, SuccessPanel } fr
 import { useEnquiryForm } from "./use-enquiry-form";
 
 type Choice = { slug: string; name: string };
+
+type RulesModule = typeof import("@/lib/enquiry-schemas");
+let rulesPromise: Promise<RulesModule> | null = null;
+/** One shared load of the validation rules (zod), kept out of the page bundle. */
+function loadRules() {
+  rulesPromise ??= import("@/lib/enquiry-schemas");
+  return rulesPromise;
+}
+
+/** Runs once: when the browser is idle, or on the first focus or tap in the trial form. */
+function whenIdle(run: () => void) {
+  let ran = false;
+  const once = () => {
+    if (ran) return;
+    ran = true;
+    run();
+  };
+  const form = document.getElementById("trial");
+  form?.addEventListener("focusin", once, { once: true });
+  form?.addEventListener("pointerdown", once, { once: true });
+  // Safari has no requestIdleCallback: a short timer instead.
+  const hasIdle = typeof window.requestIdleCallback === "function";
+  const idle = hasIdle ? window.requestIdleCallback(once, { timeout: 4000 }) : setTimeout(once, 2500);
+  return () => {
+    form?.removeEventListener("focusin", once);
+    form?.removeEventListener("pointerdown", once);
+    if (hasIdle) window.cancelIdleCallback(idle as number);
+    else clearTimeout(idle);
+  };
+}
 
 type TrialFormProps = {
   programmes: Choice[];
@@ -72,7 +100,21 @@ export function TrialForm({ programmes, plans }: TrialFormProps) {
   const today = minute === null ? null : gymDate(new Date(minute * 60_000));
   const offers = useActiveOffers();
   const referralActive = offers.some((offer) => offer.id === REFERRAL_OFFER_ID);
-  const schema = useMemo(() => trialSchema(today), [today]);
+  // The zod rules load when the browser is idle (or on the first focus in the
+  // form), not with the page. Until then nothing is checked in the browser; a
+  // submit in that moment is still checked by the server action.
+  const [rules, setRules] = useState<RulesModule | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const unwatch = whenIdle(() => {
+      loadRules().then((module) => alive && setRules(module), () => {});
+    });
+    return () => {
+      alive = false;
+      unwatch();
+    };
+  }, []);
+  const schema = useMemo(() => (rules ? rules.trialSchema(today) : null), [rules, today]);
   const [sent, formAction] = useActionState<TrialFormState, FormData>(submitTrialForm, null, "/#trial");
   const sentResult = sent?.result;
 
@@ -113,8 +155,9 @@ export function TrialForm({ programmes, plans }: TrialFormProps) {
     initialProblem: sentResult && !sentResult.ok && sentResult.reason !== "invalid" ? sentResult.reason : null,
     initialDone: sentResult?.ok && sent ? { firstName: sentResult.firstName, values: sent.values } : null,
     validate: (values) => {
+      if (!schema || !rules) return {};
       const result = schema.safeParse(values);
-      return result.success ? {} : toFieldErrors(result.error);
+      return result.success ? {} : rules.toFieldErrors(result.error);
     },
     submit: (payload) =>
       submitTrialEnquiry({

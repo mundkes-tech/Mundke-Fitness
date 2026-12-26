@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { ArrowLeft, RotateCcw } from "lucide-react";
 import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/Button";
@@ -9,7 +9,7 @@ import { inPageLink } from "@/lib/hash";
 import { programmePanelId } from "@/lib/sections";
 import { billingLabels, formatPrice } from "@/lib/format";
 import { dietHref, QUESTIONS, suggest, trialHref, type Answers, type Question } from "@/lib/plan-finder";
-import type { BillingPeriod } from "@/lib/schemas";
+import type { BillingPeriod } from "@/lib/enums";
 import { PlanOfferBadge } from "./PlanOfferBadge";
 
 export type FinderProgramme = { slug: string; name: string };
@@ -97,7 +97,7 @@ export function PlanFinder({ programmes, plans }: { programmes: FinderProgramme[
 
       <div className="px-5 py-8 md:min-h-[37rem] md:px-8 md:py-10">
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div
+          <m.div
             key={suggestion ? "result" : `q-${step}`}
             initial={{ opacity: 0, x: 24 }}
             animate={{ opacity: 1, x: 0 }}
@@ -211,7 +211,7 @@ export function PlanFinder({ programmes, plans }: { programmes: FinderProgramme[
             ) : (
               <p className="text-fg-muted">There are no plans to suggest right now.</p>
             )}
-          </motion.div>
+          </m.div>
         </AnimatePresence>
 
         {step > 0 ? (

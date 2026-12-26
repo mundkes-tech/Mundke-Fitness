@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { AlertCircle, ArrowUpRight, Loader2, MessageCircle, Phone } from "lucide-react";
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { easeSnap } from "@/components/motion/ease";
@@ -111,18 +111,18 @@ export function FormSwap({
     <div style={done && lockedHeight ? { minHeight: lockedHeight } : undefined}>
       <AnimatePresence mode="wait" initial={false}>
         {done ? (
-          <motion.div
+          <m.div
             key="success"
             initial={reduce ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={transition}
           >
             {success}
-          </motion.div>
+          </m.div>
         ) : (
-          <motion.div key="form" exit={reduce ? undefined : { opacity: 0, y: -8 }} transition={{ ...transition, duration: reduce ? 0 : 0.2 }}>
+          <m.div key="form" exit={reduce ? undefined : { opacity: 0, y: -8 }} transition={{ ...transition, duration: reduce ? 0 : 0.2 }}>
             {form}
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

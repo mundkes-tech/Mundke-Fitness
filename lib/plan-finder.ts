@@ -30,7 +30,7 @@
  */
 
 import { dietUrl } from "@/lib/diet";
-import { DIET_TYPE_LABELS, DIET_TYPES, type DietType } from "@/lib/schemas";
+import { DIET_TYPE_LABELS, DIET_TYPES, type DietType } from "@/lib/enums";
 import { trialUrl } from "@/lib/trial";
 
 export type QuestionId = "goal" | "days" | "experience" | "food";

@@ -1,71 +1,17 @@
 import { z } from "zod";
-import { DIET_TYPES } from "@/lib/schemas";
+import { DIET_TYPES } from "@/lib/enums";
+import { EXPERIENCE, GOALS, LIMITS, PREFERRED_TIMES, addDays, normalisePhone, type FieldErrors, type Option, type TrialValues } from "@/lib/enquiry-fields";
+
+export * from "@/lib/enquiry-fields";
 
 /*
- * Enquiry form rules, shared by the browser (validation on blur and submit)
- * and the server actions (the check that counts). One source of truth for
- * field limits, option lists and error messages.
- *
- * No health data: the forms never ask about injuries, conditions, weight or
- * anything medical. The trial page says "Tell us about injuries or health
- * conditions when we call." instead.
+ * Enquiry form rules (zod), shared by the browser (validation on blur and
+ * submit, loaded when the page is idle) and the server actions (the check that
+ * counts). Field lists, limits and types live in lib/enquiry-fields.ts.
  */
 
-export const GOALS = [
-  { value: "general-fitness", label: "General fitness" },
-  { value: "strength", label: "Strength" },
-  { value: "cardio-stamina", label: "Cardio and stamina" },
-  { value: "flexibility-mobility", label: "Flexibility and mobility" },
-  { value: "beginner", label: "I'm a beginner" },
-  { value: "not-sure", label: "Not sure" },
-] as const;
-
-export const EXPERIENCE = [
-  { value: "beginner", label: "Beginner" },
-  { value: "some", label: "Some experience" },
-  { value: "regular", label: "Regular" },
-] as const;
-
-export const PREFERRED_TIMES = [
-  { value: "morning", label: "Morning" },
-  { value: "afternoon", label: "Afternoon" },
-  { value: "evening", label: "Evening" },
-] as const;
-
-type Option = { value: string; label: string };
 const values = <T extends readonly Option[]>(options: T) =>
   options.map((option) => option.value) as unknown as [T[number]["value"], ...T[number]["value"][]];
-
-/** Label for a stored option value, or "" when unknown. */
-export function optionLabel(options: readonly Option[], value: string): string {
-  return options.find((option) => option.value === value)?.label ?? "";
-}
-
-export const LIMITS = {
-  name: 80,
-  email: 120,
-  referredBy: 80,
-  trialMessage: 300,
-  /** Preferred trial date: today up to this many days ahead (Asia/Kolkata). */
-  dateWindowDays: 30,
-} as const;
-
-/** Name of the hidden honeypot field. People never see or fill it; simple bots do. */
-export const HONEYPOT_FIELD = "website";
-
-/** "98765 43210", "+91 98765-43210", "098765 43210" -> "9876543210"; anything else is returned as digits. */
-export function normalisePhone(input: string): string {
-  const digits = input.replace(/\D/g, "");
-  if (digits.length === 12 && digits.startsWith("91")) return digits.slice(2);
-  if (digits.length === 11 && digits.startsWith("0")) return digits.slice(1);
-  return digits;
-}
-
-/** "YYYY-MM-DD" plus whole days, in calendar terms (no time zone drift). */
-export function addDays(date: string, days: number): string {
-  const [year, month, day] = date.split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
-}
 
 const name = z
   .string()
@@ -135,10 +81,9 @@ export function trialSchema(today: string | null) {
 
 export type TrialInput = z.infer<ReturnType<typeof trialSchema>>;
 
-/** Raw form values as the browser holds them (strings and one checkbox). */
-export type TrialValues = { [K in keyof TrialInput]: K extends "ageConfirmed" | "dietInterest" ? boolean : string };
-
-export type FieldErrors = Partial<Record<string, string>>;
+/** TrialValues (lib/enquiry-fields.ts) must name exactly the schema's fields. */
+type SameKeys<A, B> = [keyof A] extends [keyof B] ? ([keyof B] extends [keyof A] ? true : never) : never;
+export const TRIAL_VALUES_MATCH_SCHEMA: SameKeys<TrialInput, TrialValues> = true;
 
 /** First message per field, in the schema's field order. */
 export function toFieldErrors(error: z.ZodError): FieldErrors {
@@ -148,22 +93,4 @@ export function toFieldErrors(error: z.ZodError): FieldErrors {
     errors[key] ??= issue.message;
   }
   return errors;
-}
-
-/** What a server action returns to the form. Never echoes stored data back. */
-export type EnquiryResult =
-  | { ok: true; firstName: string }
-  | { ok: false; reason: "invalid"; errors: FieldErrors }
-  | { ok: false; reason: "rate-limited" }
-  | { ok: false; reason: "unavailable" };
-
-/**
- * State of the trial form's no-JavaScript path (useActionState): the result
- * and the values sent, so the page that comes back can show the errors next
- * to what was typed. Only ever returned to the person who sent it.
- */
-export type TrialFormState = { result: EnquiryResult; values: TrialValues } | null;
-
-export function firstName(fullName: string): string {
-  return fullName.trim().split(/\s+/)[0] ?? "";
 }
