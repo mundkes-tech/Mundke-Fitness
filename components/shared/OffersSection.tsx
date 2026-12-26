@@ -37,7 +37,7 @@ export function OffersSection({
 
   return (
     <Section variant="surface" id="offers" labelledBy="offers-heading" className="py-0">
-      <div className="grid flex-1 lg:min-h-svh lg:grid-cols-2">
+      <div className="grid flex-1 grid-cols-[minmax(0,1fr)] lg:min-h-svh lg:grid-cols-2">
         <div className="relative aspect-[16/9] overflow-hidden lg:aspect-auto lg:min-h-full">
           <Parallax>
           <Image
@@ -66,7 +66,7 @@ export function OffersSection({
               const planName = offer.appliesToPlan ? planNames?.[offer.appliesToPlan] : undefined;
               return (
                 <li key={offer.id} className="border-b border-rule">
-                  <Reveal delay={index * 0.06} className="grid grid-cols-[3rem_1fr] gap-x-4 py-7">
+                  <Reveal delay={index * 0.06} className="grid grid-cols-[3rem_minmax(0,1fr)] gap-x-4 py-7">
                     <span aria-hidden="true" className="tnum display numeral-gradient text-3xl leading-none">
                       {String(index + 1).padStart(2, "0")}
                     </span>
@@ -81,7 +81,8 @@ export function OffersSection({
                       {offer.endDate ? (
                         <p className="text-meta mt-2 font-semibold uppercase">Ends {formatOfferDate(offer.endDate)}</p>
                       ) : null}
-                      <Button href={offerHref(offer)} className="mt-5 rounded-full">
+                      {/* A long label may wrap on small phones instead of widening the row. */}
+                      <Button href={offerHref(offer)} className="mt-5 max-w-full rounded-full max-sm:whitespace-normal">
                         {offer.ctaLabel}
                       </Button>
                     </div>

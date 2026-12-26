@@ -79,7 +79,8 @@ export function AboutSection() {
           {/* Asymmetric, overlapping frames on a saffron block. */}
           <Reveal className="relative col-span-12 min-h-[28rem] sm:min-h-[36rem] lg:col-span-5 lg:col-start-8 lg:self-center">
             <div aria-hidden="true" className="wash-saffron absolute bottom-[6%] left-[6%] h-[46%] w-[60%] rounded-2xl" />
-            <Frame photo={photos.trial} sizes="(min-width: 1024px) 30vw, 75vw" className="absolute top-0 right-0 aspect-[4/5] w-[76%]" />
+            {/* In flow (not absolute): the box is always at least as tall as this photo. */}
+            <Frame photo={photos.trial} sizes="(min-width: 1024px) 30vw, 75vw" className="relative ml-auto aspect-[4/5] w-[76%]" />
             <Frame
               photo={photos.programmes["group-classes"] ?? photos.rack}
               sizes="(min-width: 1024px) 20vw, 50vw"

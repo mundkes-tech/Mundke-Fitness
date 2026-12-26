@@ -18,7 +18,7 @@ export function CalculatorSection() {
 
   return (
     <Section variant="dark" id="calculator" labelledBy="numbers-heading" className="py-0">
-      <div className="grid flex-1 lg:min-h-svh lg:grid-cols-[5fr_7fr]">
+      <div className="grid flex-1 grid-cols-[minmax(0,1fr)] lg:min-h-svh lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="relative isolate flex min-h-[46svh] flex-col justify-end overflow-hidden px-(--side) pt-[calc(var(--nav-h)+40px)] pb-10 lg:min-h-full lg:justify-center lg:pr-[clamp(32px,4vw,72px)] lg:pl-[max(var(--side),calc((100vw-1480px)/2))]">
           <Parallax className="-z-20">
             <Image
