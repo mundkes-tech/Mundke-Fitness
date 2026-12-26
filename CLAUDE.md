@@ -14,7 +14,7 @@ Showcase website for **MyFitness**, a fictional strength and conditioning gym in
 - Tailwind CSS v4 (tokens in `app/globals.css` `@theme`; default palette and shadows removed)
 - MongoDB Atlas via Mongoose (`MONGODB_URI`), Zod for input validation
 - framer-motion (reveals, parallax, progress line, drawn timeline), Lenis (smooth scroll), lucide-react (icons)
-- Fonts via `next/font`: Barlow Condensed 700 (display, uppercase), Inter (body)
+- Fonts via `next/font`: Barlow Condensed 700 (display, uppercase), Inter (body, latin only). The rupee sign comes from a local system font ("Rupee Sign" face in `globals.css`), so phones never download Inter's extended-Latin file for one glyph
 
 Commands: `npm run dev`, `npm run build`, `npm run lint`, `npm run typecheck`, `npm run seed`, `npm run seed:reset`, `npm run photos:grade -- <input> <name> [max-edge]` (or `-- --rebalance`), `npm run cleanup:classes` (one-off: drops the old `classsessions` collection from a dev database after a typed confirmation; refuses in production).
 
@@ -42,10 +42,10 @@ components/trial/    TrialOffers (active offers beside the form)
 components/plans/    FeatureTable (inside the plans section's "What each plan includes" panel)
 lib/                 gym.ts (owner config), site.ts (env flags), sections.ts (section ids, labels, dock items),
                      hash.ts (hash links and hints), use-hash-target.ts, use-active-section.ts, scroll-to.ts, tour.ts,
-                     use-motion-ok.ts, data.ts (data layer), db.ts, schemas.ts (zod + enums + offer check),
+                     use-motion-ok.ts, data.ts (data layer), db.ts, schemas.ts (zod input schemas + offer check), enums.ts (enums and labels, no zod),
                      photos.ts (all photos), time.ts (IST opening hours), offers.ts, use-offers.ts, use-gym-time.ts,
                      plan-finder.ts (quiz mapping), trial.ts (trial links), diet.ts (diet copy, safety wording, hints,
-                     plate and protein lists), programme-details.ts, enquiry-schemas.ts, enquiry-actions.ts,
+                     plate and protein lists), programme-details.ts, enquiry-fields.ts (form lists, limits, types; no zod), enquiry-schemas.ts (zod rules), enquiry-actions.ts,
                      enquiry-server.ts (IP hash, rate limit, owner notification), body-metrics.ts, format.ts,
                      seo.ts (title, description, JSON-LD), brand.ts (hex for OG/icons/manifest), scroll-lock.ts, cn.ts
 models/              Programme, Plan, Trainer, Enquiry, DietPlan
@@ -202,6 +202,7 @@ Removed with the conversion: the navbar, mobile menu, `SiteChrome`, the phone tr
 
 ## Motion and scroll
 
+- framer-motion runs through `LazyMotion` (`domAnimation`, `strict`) in `MotionProvider`: use `m.div`, `m.span`, `m.create()`, never `motion.*` (strict mode throws). Keeps layout and drag code out of the page bundle.
 - Motion uses transform, opacity and clip-path only. Reveals 400 to 700ms (`Reveal`, `MaskHeadline` mask headlines), snap hovers, magnetic buttons on fine pointers.
 - The hero entrance is CSS, not framer (`HeroRise`, `MaskHeadline onFirstPaint`, `.hero-rise` / `.mask-rise` under `html.js`): it starts on first paint instead of after hydration, so the hero text is an early largest paint, and it waits for the splash on a first visit. Keep framer reveals out of the hero.
 - Without JavaScript, framer reveals stay at their server-rendered start (`opacity:0.001`); `html:not(.js) [style*="opacity:0.001"]` in `globals.css` shows them. Keep that rule when changing reveals.
@@ -242,7 +243,7 @@ Removed with the conversion: the navbar, mobile menu, `SiteChrome`, the phone tr
 ## Forms and enquiries (#trial)
 
 - **No health data is collected.** The form never asks about injuries, conditions, weight or anything medical. It says "Tell us about injuries or health conditions when we call." and shows `gym.healthNote`. Never add such a field.
-- Rules live in `lib/enquiry-schemas.ts` (zod) and run twice: in the browser for feedback and in the server action (`lib/enquiry-actions.ts`), which is the check that counts.
+- Rules live in `lib/enquiry-schemas.ts` (zod) and run twice: in the browser for feedback and in the server action (`lib/enquiry-actions.ts`), which is the check that counts. **Browser code never imports zod with the page:** constants and types come from `lib/enums.ts` and `lib/enquiry-fields.ts`; the trial form loads the rules with `import()` when the browser is idle or on the first focus in the form. A submit before they load goes to the server, which answers with field errors in place.
 - Fields: name, phone (10-digit Indian mobile, "+91" shown, stored as `+91XXXXXXXXXX`), email (optional), 18+ / guardian checkbox (required), goal, experience, programme and plan (optional, from the database), preferred time, preferred date (optional, today to 30 days ahead, Asia/Kolkata), referred by (optional, max 80, only while a `refer-a-friend` offer is active), "Interested in diet guidance" and food preference (optional, only while `gym.diet.consultation.enabled`; stored as `dietInterest` and `dietType`, a food preference, never health data), message (optional, **max 300**, live counter). The contact form is gone: the trial form's message field covers questions.
 - **Works without JavaScript:** the form posts to the `submitTrialForm` server action through `useActionState` (`permalink "/#trial"`), and the result renders in place. With JavaScript the same rules run in the browser first.
 - Server action order: validate (field errors back, nothing counted), rate limit, honeypot (`website` field: report success, save nothing), save to `Enquiry` with `status: "new"`, then `sendOwnerNotification()`. Programme and plan values are kept only when they match a database record. A database error returns "We could not save this right now. Please call or message us." and the form keeps every value.

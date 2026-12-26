@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "framer-motion";
+import { m, useScroll, useTransform } from "framer-motion";
 import { useRef, type ReactNode } from "react";
 import { useMotionOk } from "@/lib/use-motion-ok";
 import { cn } from "@/lib/cn";
@@ -19,9 +19,9 @@ export function Parallax({ children, className, range = 6 }: { children: ReactNo
 
   return (
     <div ref={ref} className={cn("absolute inset-0 overflow-hidden", className)}>
-      <motion.div className="absolute inset-x-0 -inset-y-[8%]" style={{ y: on ? y : 0 }}>
+      <m.div className="absolute inset-x-0 -inset-y-[8%]" style={{ y: on ? y : 0 }}>
         {children}
-      </motion.div>
+      </m.div>
     </div>
   );
 }

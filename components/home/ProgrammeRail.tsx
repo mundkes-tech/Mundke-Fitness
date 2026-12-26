@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useMotionValue, useScroll, useTransform } from "framer-motion";
+import { m, useMotionValue, useScroll, useTransform } from "framer-motion";
 import { ArrowUpRight, Plus } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
@@ -158,7 +158,7 @@ export function ProgrammeRail({ items, intro }: { items: RailItem[]; intro: Reac
     <div ref={outer} className="programme-rail" style={{ "--count": items.length } as CSSProperties}>
       <div className="programme-rail-frame">
         <div ref={view} className="programme-rail-view">
-          <motion.div ref={track} onFocus={onFocus} style={{ x }} className="programme-rail-track">
+          <m.div ref={track} onFocus={onFocus} style={{ x }} className="programme-rail-track">
             <div data-panel="" className="programme-rail-intro">
               {intro}
             </div>
@@ -233,10 +233,10 @@ export function ProgrammeRail({ items, intro }: { items: RailItem[]; intro: Reac
                 </a>
               </div>
             </div>
-          </motion.div>
+          </m.div>
         </div>
         <div aria-hidden="true" className="programme-rail-progress">
-          <motion.span style={{ scaleX: progress }} className="block h-full origin-left bg-accent-text-on-light" />
+          <m.span style={{ scaleX: progress }} className="block h-full origin-left bg-accent-text-on-light" />
         </div>
       </div>
     </div>

@@ -1,12 +1,12 @@
 "use client";
 
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { m, useMotionValue, useSpring } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useRef, type PointerEvent, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-const MotionLink = motion.create(Link);
+const MotionLink = m.create(Link);
 
 type Variant = "accent" | "dark" | "outline" | "outlineDark";
 
@@ -93,9 +93,9 @@ export function Button({ children, variant = "accent", className, arrow = true, 
     // In-page links stay plain anchors: HashNav scrolls and applies hints (and they work without JS).
     if (rest.href.startsWith("#")) {
       return (
-        <motion.a href={rest.href} data-hash={rest["data-hash"]} className={classes} style={{ x: springX, y: springY }} {...handlers}>
+        <m.a href={rest.href} data-hash={rest["data-hash"]} className={classes} style={{ x: springX, y: springY }} {...handlers}>
           {content}
-        </motion.a>
+        </m.a>
       );
     }
     return (
@@ -106,8 +106,8 @@ export function Button({ children, variant = "accent", className, arrow = true, 
   }
 
   return (
-    <motion.button type={rest.type ?? "button"} onClick={rest.onClick} className={classes} style={{ x: springX, y: springY }} {...handlers}>
+    <m.button type={rest.type ?? "button"} onClick={rest.onClick} className={classes} style={{ x: springX, y: springY }} {...handlers}>
       {content}
-    </motion.button>
+    </m.button>
   );
 }

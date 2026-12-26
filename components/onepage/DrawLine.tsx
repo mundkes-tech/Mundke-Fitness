@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useScroll, useSpring } from "framer-motion";
+import { m, useScroll, useSpring } from "framer-motion";
 import { useRef, type ReactNode } from "react";
 import { useMotionOk } from "@/lib/use-motion-ok";
 
@@ -18,7 +18,7 @@ export function DrawLine({ children, className }: { children: ReactNode; classNa
   return (
     <div ref={ref} className={`relative ${className ?? ""}`}>
       <span aria-hidden="true" className="absolute top-0 bottom-0 left-0 w-0.5 bg-line-light" />
-      <motion.span
+      <m.span
         aria-hidden="true"
         className="absolute top-0 bottom-0 left-0 w-0.5 origin-top bg-ink"
         style={{ scaleY: motionOk ? scaleY : 1 }}

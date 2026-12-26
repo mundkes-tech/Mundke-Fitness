@@ -1,5 +1,22 @@
 @import "tailwindcss";
 
+/* The rupee sign (prices) from a font already on the device. Inter only has
+   it in its extended-Latin file (about 85 KB), which phones would otherwise
+   download for this one glyph. unicode-range keeps every other character on Inter. */
+@font-face {
+  font-family: "Rupee Sign";
+  font-weight: 100 500;
+  src: local("Segoe UI"), local("Roboto"), local("Helvetica Neue"), local("Arial");
+  unicode-range: U+20B9;
+}
+
+@font-face {
+  font-family: "Rupee Sign";
+  font-weight: 600 900;
+  src: local("Segoe UI Semibold"), local("Roboto Medium"), local("Helvetica Neue Medium"), local("Arial Bold");
+  unicode-range: U+20B9;
+}
+
 /* ------------------------------------------------------------------
    Design tokens, named by ROLE. Saffron, India green and warm white take
    their colours from the Indian flag (colours only: never the flag, a
@@ -67,7 +84,7 @@
 
   --font-*: initial;
   --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-sans: "Rupee Sign", var(--font-inter), system-ui, sans-serif;
 
   --text-meta: 0.8125rem;
   --text-meta--line-height: 1.4;

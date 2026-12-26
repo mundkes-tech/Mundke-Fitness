@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, type Variants } from "framer-motion";
+import { m, type Variants } from "framer-motion";
 import { Fragment, type CSSProperties } from "react";
 import { easeSnap } from "./ease";
 
@@ -58,20 +58,20 @@ export function MaskHeadline({ lines, as: Tag = "h2", id, className, delay = 0, 
     <Tag id={id} className={className}>
       {lines.map((text, index) => (
         <Fragment key={`${index}-${text}`}>
-          <motion.span
+          <m.span
             className="mask-line"
             initial="hidden"
             whileInView="shown"
             viewport={{ once: true, amount: 0.3 }}
           >
-            <motion.span
+            <m.span
               className={lineClass(index)}
               variants={line}
               custom={delay + index * 0.08}
             >
               {text}
-            </motion.span>
-          </motion.span>
+            </m.span>
+          </m.span>
           {index < lines.length - 1 ? " " : null}
         </Fragment>
       ))}

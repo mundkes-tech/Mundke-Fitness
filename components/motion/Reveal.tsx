@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import type { ReactNode } from "react";
 import { easeSnap } from "./ease";
 
@@ -14,7 +14,7 @@ type RevealProps = {
 /** Rises and fades in once when scrolled into view. */
 export function Reveal({ children, className, delay = 0 }: RevealProps) {
   return (
-    <motion.div
+    <m.div
       className={className}
       initial={{ opacity: 0, y: 28 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -22,6 +22,6 @@ export function Reveal({ children, className, delay = 0 }: RevealProps) {
       transition={{ duration: 0.55, ease: easeSnap, delay }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

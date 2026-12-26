@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useScroll, useSpring } from "framer-motion";
+import { m, useScroll, useSpring } from "framer-motion";
 import { useEffect, useState } from "react";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Button } from "@/components/ui/Button";
@@ -55,7 +55,7 @@ export function TopBar() {
 
   return (
     <header className="reel-hide fixed inset-x-0 top-0 z-50">
-      <motion.div
+      <m.div
         aria-hidden="true"
         className="absolute inset-x-0 top-0 z-10 h-[3px] origin-left bg-accent"
         style={{ scaleX: progress }}
