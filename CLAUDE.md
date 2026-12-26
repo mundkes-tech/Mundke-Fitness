@@ -189,7 +189,7 @@ Below the main content: the footer (closing block), the privacy slide-over and t
 
 **Links and hashes:**
 
-- Every in-page link is a real anchor (`href="#plans"`), so it works without JavaScript; `html { scroll-padding-top }` clears the top bar. `HashNav` adds smooth scrolling (Lenis or native), pushes the hash and moves focus to the section.
+- Every in-page link is a real anchor (`href="#plans"`), so it works without JavaScript. Sections land flush with the top of the screen (every `[data-section]` has a negative `scroll-margin-top` that cancels `html { scroll-padding-top }`; the section's own top padding clears the top bar); `scroll-padding-top` still keeps focused elements inside sections clear of the bar. `HashNav` adds smooth scrolling (Lenis or native, always to a number: Lenis given an element would add the scroll padding), pushes the hash and moves focus to the section.
 - Hints ride in the hash: `#trial?plan=quarterly&programme=strength-training`, `#trial?diet=1&type=jain`, `#diet?type=jain&goal=muscle`. The link's `href` is the plain `#trial`; the full hash is in `data-hash` (`inPageLink()` in `lib/hash.ts`, `Button` does this by itself). Without JavaScript the link still lands on the section, the hints are simply not applied.
 - Hints are **hints only**: a parameter is used only when it appears exactly once, is trimmed and lowercased and matches a database record or a known list; anything else is ignored. They are never trusted as prices or offers.
 - Panels open by hash: `#programme-<slug>` (programme details) and `#privacy`. Opening a page at `/#programme-cardio` or `/#trial?plan=annual` works on load.
@@ -210,6 +210,7 @@ Removed with the conversion: the navbar, mobile menu, `SiteChrome`, the phone tr
 - Count-up (`CountUp`) only for real numbers from config (days open a week). The server HTML holds the final value.
 - Lenis smooth scroll with native anchors; no scroll hijack, no scroll snap, no trapping.
 - **Reduced motion:** fades only. No parallax, no pinning (the rail becomes a plain sideways-scrolling row), no Lenis, no blobs, no count-up, no Play tour, no splash. `useMotionOk()` starts true and is corrected after mount, so the first render never branches on the preference (no hydration mismatch).
+- **Off-screen sections skip rendering** (`content-visibility: auto` under `html.js`, block "Off-screen sections" in `globals.css`): every section except the hero and the programme rail, with a size estimate per section (`contain-intrinsic-size: auto ...`; `#diet` and `#trial` have their own). Measured A/B on the same build (phone size, CPU slowed 4x): about 40% less style work, layout and blocking time at load. Rules that keep it safe: before any in-page jump, `renderSectionsUpTo()` (`lib/scroll-to.ts`) renders every section from the top down to the target for good (`data-cv-shown`), so the landing is exact and nothing above shifts when scrolling back up (Safari has no scroll anchoring); `scrollToElement` checks the landing once more and corrects it. Nothing may overflow its section (paint containment clips it), and a new section needs a realistic estimate.
 - Splash: first visit per session, about 1.5s, CSS-driven, skippable, never locks scroll.
 
 ## Programme rail (#programmes)
@@ -221,7 +222,7 @@ Removed with the conversion: the navbar, mobile menu, `SiteChrome`, the phone tr
 - A thin progress line under the track (`scaleX` only) follows the page scroll (pinned) or the rail's own scroll (native).
 - Keyboard: focusing a link in a panel that is partly out of view scrolls the page (pinned) or the rail (native) until the whole panel shows. Cards never clip their text: only the photo layer has `overflow: hidden`; numerals sit inside the rounded corner.
 - `useTransform(() => ...)` subscribes only to the motion values it reads: read every value on every run, never behind a condition.
-- `.programme-section` has a negative `scroll-margin-top` so an anchor jump lands on the section itself; the frame's top padding clears the top bar.
+- `.programme-section` lands flush like every section; the frame's top padding clears the top bar.
 
 ## Reel mode and Play tour
 

@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { HASH_EVENT, parseHash, rememberHash, type HashEventDetail } from "@/lib/hash";
-import { scrollToElement } from "@/lib/scroll-to";
+import { renderSectionsUpTo, scrollToElement } from "@/lib/scroll-to";
 
 /** Old page URLs redirect to "/?plan=x#trial": these query hints move into the hash. */
 const LEGACY_HINTS: Record<string, string[]> = {
@@ -74,7 +74,14 @@ export function HashNav() {
       const target = announce(window.location.hash);
       whenPresent(target.id, (el) => {
         if (el instanceof HTMLDialogElement) return;
+        // Render the sections above first (content-visibility), so the jump lands
+        // where it should and nothing above shifts later.
+        renderSectionsUpTo(el);
         el.scrollIntoView({ block: "start" });
+        // Once more on the next frame if a section did not land flush (late layout).
+        requestAnimationFrame(() => {
+          if (el.matches("[data-section]") && Math.abs(el.getBoundingClientRect().top) > 2) el.scrollIntoView({ block: "start" });
+        });
         focusTarget(el);
       });
     }

@@ -175,6 +175,13 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* A jump to a section (link, hash on load, Lenis) lands flush with the top of
+   the screen: each section's own top padding clears the top bar. This cancels
+   the scroll-padding above, which stays for focused elements inside sections. */
+[data-section] {
+  scroll-margin-top: calc(-1 * (var(--nav-h) + 16px));
+}
+
 body {
   position: relative;
   min-height: 100svh;
@@ -910,6 +917,47 @@ body {
 
 html.reel body {
   padding-bottom: 0;
+}
+
+/* ---------- Off-screen sections ----------
+ * Sections below the hero skip style, layout and paint until they come near
+ * the screen (content-visibility: auto). They stay in the accessibility tree
+ * and in find-in-page. The size is an estimate per section until a section has
+ * rendered once; then the browser remembers its real size ("auto").
+ * Not on the hero (always on screen first) or the programme rail (its pinned
+ * height is measured by script). Scrolling to a section corrects itself after
+ * landing (lib/scroll-to.ts), because skipped sections grow on the way.
+ */
+html.js main > .section.screen:not(:where(#hero, .programme-section)) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1200px;
+}
+
+html.js main > #diet {
+  contain-intrinsic-size: auto 6500px;
+}
+
+html.js main > #trial {
+  contain-intrinsic-size: auto 3000px;
+}
+
+/* Rendered for good before an in-page jump (lib/scroll-to.ts). */
+html.js main > .section.screen[data-cv-shown] {
+  content-visibility: visible;
+}
+
+@media (min-width: 64rem) {
+  html.js main > .section.screen:not(:where(#hero, .programme-section)) {
+    contain-intrinsic-size: auto 1100px;
+  }
+
+  html.js main > #diet {
+    contain-intrinsic-size: auto 5300px;
+  }
+
+  html.js main > #trial {
+    contain-intrinsic-size: auto 2300px;
+  }
 }
 
 /* ---------- Reduced motion ---------- */
