@@ -1,26 +1,991 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ------------------------------------------------------------------
+   Design tokens, named by ROLE. Saffron, India green and warm white take
+   their colours from the Indian flag (colours only: never the flag, a
+   tricolour stripe, three equal bands, the Ashoka Chakra or any national
+   symbol). Blue (chakra) is allowed in at most one tiny detail per page and
+   never as a background, gradient, button or link. The default Tailwind
+   palette, shadows and large radii are removed so only these values exist.
+
+   Contrast (WCAG 2.x), measured; full table in CLAUDE.md:
+     on-dark              #F5F2EA  on surface-dark 11.38, surface-dark-alt 13.79, panel-dark 9.09
+     muted-on-dark        #BFD3BF  on surface-dark 8.05, surface-dark-alt 9.76, panel-dark 6.43
+     accent (as text)     #FF9933  on surface-dark 5.97, surface-dark-alt 7.24, panel-dark 4.77
+     accent-green-on-dark #8EE07F  on surface-dark 7.95, surface-dark-alt 9.63, panel-dark 6.35
+     on-accent            #0F1A0F  on accent 8.39 (the only text colour on saffron)
+     ink                  #16201A  on surface-light 15.76, panel-light 16.72
+     muted-on-light       #4D5A50  on surface-light 6.84, panel-light 7.26
+     accent-green         #117A07  on surface-light 5.19, panel-light 5.51; white on it 5.51
+     accent-text-on-light #B84A00  on surface-light 4.92, panel-light 5.23
+     alert                #9B1C1C  on surface-light 7.68, panel-light 8.15
+     alert-on-dark        #FFB4A8  on surface-dark 7.48, surface-dark-alt 9.07, panel-dark 5.98
+     field-dark           #7FAF85  input borders on surface-dark 5.07, surface-dark-alt 6.15 (UI, needs 3)
+     field-light          #7A857C  input borders on surface-light 3.61, panel-light 3.84 (UI, needs 3)
+   Never: saffron or muted text on light surfaces, muted text on saffron,
+   white text on saffron.
+   ------------------------------------------------------------------ */
+/* Desktop pointers only: hover previews, magnetic effects. */
+@custom-variant can-hover (@media (hover: hover) and (pointer: fine));
+
+@theme {
+  --color-*: initial;
+  /* Surfaces */
+  --color-surface-dark: #0c3b12;
+  --color-surface-dark-alt: #082b0d;
+  --color-panel-dark: #0e4c17;
+  --color-surface-light: #faf8f3;
+  /* Far end of warm white washes (link orange on it still 4.6:1) */
+  --color-surface-light-deep: #f5f1e8;
+  --color-panel-light: #ffffff;
+  /* Text */
+  --color-on-dark: #f5f2ea;
+  --color-muted-on-dark: #bfd3bf;
+  --color-ink: #16201a;
+  --color-muted-on-light: #4d5a50;
+  /* Accents: saffron is the primary accent; India green for diet, success and small marks */
+  --color-accent: #ff9933;
+  /* Deeper orange: the far end of saffron gradients only (on-accent text on it: 6.4:1) */
+  --color-accent-deep: #f07c12;
+  --color-on-accent: #0f1a0f;
+  --color-accent-green: #117a07;
+  --color-accent-green-on-dark: #8ee07f;
+  /* Indian-style food marks on white: veg uses accent-green; egg and non-veg use this brown (8.44:1 on surface-light, 8.96 on white; white surfaces only) */
+  --color-non-veg: #7a3510;
+  /* Deeper orange for links and small accents on white (saffron itself is never small text on light) */
+  --color-accent-text-on-light: #b84a00;
+  /* Chakra blue: at most one tiny detail per page (a thin rule or small marker). Never a fill, link or button. */
+  --color-chakra: #0b1f5c;
+  /* Lines and field borders */
+  --color-line-dark: #2e6e35;
+  --color-line-light: #d9d3c4;
+  --color-field-dark: #7faf85;
+  --color-field-light: #7a857c;
+  /* Errors */
+  --color-alert: #9b1c1c;
+  --color-alert-on-dark: #ffb4a8;
+
+  --font-*: initial;
+  --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.4;
+  --text-meta--letter-spacing: 0.08em;
+  --text-lead: clamp(1.125rem, 0.9rem + 0.8vw, 1.5rem);
+  --text-lead--line-height: 1.45;
+  --text-title: clamp(2.25rem, 1.2rem + 4.2vw, 4.75rem);
+  --text-title--line-height: 0.92;
+  --text-display: clamp(3rem, 1rem + 8.5vw, 9.5rem);
+  --text-display--line-height: 0.86;
+  --text-mega: clamp(4rem, 19.5vw, 23rem);
+  --text-mega--line-height: 0.8;
+
+  --radius-*: initial;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+
+  --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-wipe: cubic-bezier(0.7, 0, 0.2, 1);
 }
 
+/*
+   Adaptive roles. A component that sits on white in one place and on green
+   in another uses these (text-fg, text-fg-muted, border-rule, border-field,
+   bg-panel, bg-mark, bg-tag); they resolve from the nearest [data-surface]
+   that <Section> sets. Explicit tokens (text-on-dark, text-ink) still win
+   where a component draws its own panel.
+*/
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-rule: var(--rule);
+  --color-field: var(--field);
+  --color-panel: var(--panel);
+  --color-mark: var(--mark);
+  --color-tag: var(--tag);
+  --color-link: var(--link);
 }
 
-@media (prefers-color-scheme: dark) {
+
+:root {
+  --gutter: clamp(12px, 2vw, 32px);
+  --side: clamp(20px, 5vw, 80px);
+  --rhythm: clamp(80px, 9vw + 2rem, 144px);
+  --slant: clamp(32px, 6vw, 96px);
+  /* Slim top bar (wordmark and trial button). */
+  --nav-h: 64px;
+  /* Bottom dock on phones and tablets; 0 from lg up. */
+  --dock-h: calc(84px + env(safe-area-inset-bottom));
+  /* Glass blur: lighter on phones to keep scrolling smooth. */
+  --glass-blur: 9px;
+  /* Announcement bar height; set below only while the bar is on the page. */
+  --bar-h: 0px;
+  /* Everything that must clear the fixed header uses this. */
+  --header-h: calc(var(--nav-h) + var(--bar-h));
+  color-scheme: dark;
+}
+
+:root:has([data-announcement]) {
+  --bar-h: 44px;
+}
+
+@media (min-width: 48rem) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --glass-blur: 14px;
   }
 }
 
+@media (min-width: 64rem) {
+  :root {
+    --nav-h: 76px;
+    --dock-h: 0px;
+  }
+}
+
+/* ---------- Base ---------- */
+html {
+  background: var(--color-surface-dark);
+  overflow-x: clip;
+  /* Focused elements are never scrolled under the top bar or the phone dock. */
+  scroll-padding-top: calc(var(--nav-h) + 16px);
+  scroll-padding-bottom: var(--dock-h);
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  position: relative;
+  min-height: 100svh;
+  overflow-x: clip;
+  background: var(--color-surface-dark);
+  color: var(--color-on-dark);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+@media (min-width: 48rem) {
+  body {
+    font-size: 1.0625rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  body {
+    font-size: 1.125rem;
+  }
+}
+
+/* 3% grain over everything; static, never animated. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+:root,
+[data-surface="dark"] {
+  --fg: var(--color-on-dark);
+  --fg-muted: var(--color-muted-on-dark);
+  --rule: var(--color-line-dark);
+  --field: var(--color-field-dark);
+  --panel: var(--color-panel-dark);
+  --mark: var(--color-accent);
+  --tag: var(--color-panel-dark);
+  --link: var(--color-accent);
+  --ring: var(--color-accent);
+}
+
+[data-surface="light"] {
+  --fg: var(--color-ink);
+  --fg-muted: var(--color-muted-on-light);
+  --rule: var(--color-line-light);
+  --field: var(--color-field-light);
+  --panel: var(--color-panel-light);
+  --mark: var(--color-accent-green);
+  --tag: var(--color-surface-dark);
+  --link: var(--color-accent-text-on-light);
+  --ring: var(--color-ink);
+}
+
+/* Saffron: only ink text, never muted text (3.4:1) or white (2.1:1). */
+[data-surface="accent"] {
+  --fg: var(--color-on-accent);
+  --fg-muted: var(--color-on-accent);
+  --rule: var(--color-on-accent);
+  --field: var(--color-on-accent);
+  --panel: var(--color-accent);
+  --mark: var(--color-on-accent);
+  --tag: var(--color-surface-dark);
+  --link: var(--color-on-accent);
+  --ring: var(--color-on-accent);
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-ink);
+}
+
+/* Saffron on green (5.97), ink on white and on saffron (16.7, 8.4). */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+/* The header can sit over a photo: a deep green band behind the ring keeps it at 5.97:1 whatever the photo shows. */
+header :is(a, button):focus-visible {
+  box-shadow: 0 0 0 8px var(--color-surface-dark);
+}
+
+/* Ring drawn inside the control, for links that sit against a rule or a section edge (programme index). */
+.focus-inset:focus-visible {
+  outline-offset: -3px;
+}
+
+main:focus {
+  outline: none;
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled),
+[role="button"]:not(:disabled) {
+  cursor: pointer;
+}
+
+/* ---------- Layout utilities ---------- */
+@utility container-site {
+  width: 100%;
+  max-width: calc(1480px + var(--side) * 2);
+  margin-inline: auto;
+  padding-inline: var(--side);
+}
+
+@utility grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+}
+
+@utility tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--color-muted-on-dark);
+}
+
+@layer components {
+  /* ---------- Sections and diagonal edges ---------- */
+  .section {
+    position: relative;
+    padding-block: var(--rhythm);
+  }
+
+  .section:is([data-edge="top"], [data-edge="bottom"], [data-edge="both"]) {
+    z-index: 1;
+  }
+
+  .section:is([data-edge="top"], [data-edge="both"]) {
+    margin-top: calc(var(--slant) * -1);
+    padding-top: calc(var(--rhythm) + var(--slant));
+  }
+
+  .section:is([data-edge="bottom"], [data-edge="both"]) {
+    margin-bottom: calc(var(--slant) * -1);
+    padding-bottom: calc(var(--rhythm) + var(--slant));
+  }
+
+  .section[data-edge="top"] {
+    clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
+  }
+
+  .section[data-edge="bottom"] {
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--slant)), 0 100%);
+  }
+
+  .section[data-edge="both"] {
+    clip-path: polygon(0 var(--slant), 100% 0, 100% calc(100% - var(--slant)), 0 100%);
+  }
+
+  /* Headline mask: each line clips its own text while it rises. */
+  .mask-line {
+    display: block;
+    overflow: clip;
+    padding-bottom: 0.04em;
+  }
+
+  /* ---------- Skip link ---------- */
+  .skip-link {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 110;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    background: var(--color-accent);
+    color: var(--color-ink);
+    font-weight: 600;
+    transform: translateY(-160%);
+  }
+
+  .skip-link:focus-visible {
+    transform: none;
+    outline-color: var(--color-on-dark);
+  }
+
+  /* ---------- Splash (first visit per session, CSS driven) ---------- */
+  .splash {
+    display: none;
+  }
+
+  html.show-splash .splash {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    background: var(--color-surface-dark);
+    animation: splash-out 0.5s var(--ease-wipe) 1.05s forwards;
+  }
+
+  html.splash-done .splash {
+    animation: splash-exit 0.4s var(--ease-wipe) forwards;
+  }
+
+  .splash-rise {
+    display: block;
+    animation: splash-rise 0.6s var(--ease-snap) both;
+  }
+
+  .splash-bar {
+    transform-origin: left center;
+    animation: splash-bar 1s linear both;
+  }
+
+  @keyframes splash-out {
+    to {
+      clip-path: inset(0 0 100% 0);
+      visibility: hidden;
+    }
+  }
+
+  @keyframes splash-exit {
+    to {
+      clip-path: inset(0 0 100% 0);
+      visibility: hidden;
+    }
+  }
+
+  @keyframes splash-rise {
+    from {
+      transform: translateY(105%);
+    }
+  }
+
+  @keyframes splash-bar {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}
+
+/* ---------- Home page ---------- */
+@layer components {
+  /* Slow settle on the hero photo; paused while the tab is hidden. */
+  .hero-zoom {
+    animation: hero-zoom 14s var(--ease-snap) both;
+  }
+
+  html[data-tab-hidden] .hero-zoom {
+    animation-play-state: paused;
+  }
+
+  /* Heavy left-to-right scrim: text sits on 88 to 94% dark green (contrast checked). */
+  /* Image break: the headline sits on 80 to 92% dark green. */
+  .break-scrim {
+    background: linear-gradient(0deg, rgb(6 32 10 / 0.92) 0%, rgb(6 32 10 / 0.8) 60%, rgb(6 32 10 / 0.45) 100%);
+  }
+
+  .hero-scrim {
+    background:
+      linear-gradient(0deg, rgb(6 32 10 / 0.95) 0%, rgb(6 32 10 / 0.6) 45%, rgb(6 32 10 / 0.55) 100%);
+  }
+
+  @media (min-width: 48rem) {
+    .hero-scrim {
+      background:
+        linear-gradient(0deg, rgb(6 32 10 / 0.92) 0%, rgb(6 32 10 / 0) 38%),
+        linear-gradient(90deg, rgb(6 32 10 / 0.94) 0%, rgb(6 32 10 / 0.88) 42%, rgb(6 32 10 / 0.35) 72%, rgb(6 32 10 / 0.15) 100%);
+    }
+  }
+
+  /* Saffron slab in the hero: the right edge from 34% down, its left side
+     cut at a 12 degree lean. The status panel sits on it; the headline column
+     (cols 1 to 8) never overlaps it. */
+  .hero-slab {
+    top: 34%;
+    right: 0;
+    bottom: 0;
+    width: 24vw;
+    clip-path: polygon(calc(tan(12deg) * 66svh) 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .scroll-cue-line {
+    transform-origin: top center;
+    animation: scroll-cue 1.8s var(--ease-wipe) infinite;
+  }
+
+  .faq-item summary {
+    list-style: none;
+  }
+
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+/* ---------- Inner pages (/programmes, /plans) ---------- */
+@layer components {
+  /* Bottom edge slants up to the right, away from the copy on the left. */
+  .page-header {
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--slant)), 0 100%);
+  }
+
+  /* Phones: copy spans the photo, so the whole frame is heavily tinted. */
+  .page-scrim {
+    background: linear-gradient(0deg, rgb(6 32 10 / 0.95) 0%, rgb(6 32 10 / 0.85) 55%, rgb(6 32 10 / 0.8) 100%);
+  }
+
+  /* Wider screens: heavy on the left where the copy sits, opening up to the right. */
+  @media (min-width: 48rem) {
+    .page-scrim {
+      background:
+        linear-gradient(0deg, rgb(6 32 10 / 0.7) 0%, rgb(6 32 10 / 0) 40%),
+        linear-gradient(90deg, rgb(6 32 10 / 0.95) 0%, rgb(6 32 10 / 0.9) 45%, rgb(6 32 10 / 0.74) 64%, rgb(6 32 10 / 0.3) 84%, rgb(6 32 10 / 0.15) 100%);
+    }
+  }
+
+  /* Outlined numerals on light surfaces need a darker stroke than on green. */
+  :is([data-surface="light"], [data-surface="accent"]) .text-outline {
+    -webkit-text-stroke-color: var(--color-muted-on-light);
+  }
+}
+
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.06);
+  }
+}
+
+/* Hero entrance (HeroRise, MaskHeadline onFirstPaint): CSS, so it runs from the
+   first paint instead of after hydration. Only under html.js (set before paint
+   by the head script). Waits for the splash on a first visit. */
+html.js .hero-rise {
+  animation: hero-rise 0.55s var(--ease-snap) var(--d, 0s) both;
+}
+
+html.js .mask-rise {
+  animation: mask-rise 0.7s var(--ease-snap) var(--d, 0s) both;
+}
+
+html.js.show-splash :is(.hero-rise, .mask-rise) {
+  animation-delay: calc(var(--d, 0s) + 1.2s);
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes mask-rise {
+  from {
+    opacity: 0;
+    transform: translateY(105%);
+  }
+}
+
+/* Without JavaScript, framer's reveals stay at their server-rendered start
+   (opacity 0.001): show their content as it is. */
+html:not(.js) [style*="opacity:0.001"] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+@keyframes scroll-cue {
+  0% {
+    transform: scaleY(0);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+  100% {
+    transform: scaleY(1) translateY(100%);
+    opacity: 0;
+  }
+}
+
+/* ---------- One page: screens, glass, gradients ---------- */
+@layer components {
+  /* Every section fills at least one screen (a clean 390x844 frame for reels)
+     and clears the fixed top bar with its own padding, so an anchor lands flush. */
+  .screen {
+    display: flex;
+    min-height: 100svh;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: max(var(--rhythm), calc(var(--nav-h) + 40px));
+    padding-bottom: var(--rhythm);
+  }
+
+  [data-section]:focus {
+    outline: none;
+  }
+
+  /* Glass: translucent deep green, light 1px border with a brighter top edge,
+     soft shadow. Only ever over green surfaces or dark scrims, so text keeps
+     at least 4.5:1 against the worst backdrop (measured). Blur is static. */
+  .glass,
+  .glass-strong {
+    border: 1px solid rgb(245 242 234 / 0.14);
+    box-shadow:
+      inset 0 1px 0 rgb(245 242 234 / 0.18),
+      0 32px 64px -36px rgb(6 32 10 / 0.9);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
+  }
+
+  /* 72% green: muted text stays above 4.5:1 even with saffron behind the glass. */
+  .glass {
+    background: rgb(12 59 18 / 0.72);
+  }
+
+  /* Chrome that can pass over white sections (top bar pill, dock): denser fill. */
+  .glass-strong {
+    background: rgb(12 59 18 / 0.86);
+  }
+
+  /* One colour family per gradient: green to deeper green, saffron to deeper orange, warm white to a slightly darker warm white. */
+  .wash-green {
+    background: linear-gradient(165deg, var(--color-panel-dark) 0%, var(--color-surface-dark) 45%, var(--color-surface-dark-alt) 100%);
+  }
+
+  .wash-saffron {
+    background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-deep) 100%);
+  }
+
+  .wash-light {
+    background: linear-gradient(180deg, var(--color-surface-light) 0%, var(--color-surface-light-deep) 100%);
+  }
+
+  /* Large numerals on green: saffron to deeper orange (4.5:1 at the deep end, large text only). */
+  .numeral-gradient {
+    background: linear-gradient(180deg, var(--color-accent) 0%, var(--color-accent-deep) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Large numerals on white: green to deeper green (over 9:1 everywhere). */
+  .numeral-gradient-green {
+    background: linear-gradient(180deg, var(--color-panel-dark) 0%, var(--color-surface-dark-alt) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .feature-panel summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Slow light behind glass: radial washes of one colour fading to nothing.
+     Transform only; paused off screen (data-paused) and with reduced motion. */
+  .blob {
+    position: absolute;
+    border-radius: 9999px;
+    pointer-events: none;
+    will-change: transform;
+    animation: blob-drift 26s ease-in-out infinite alternate;
+  }
+
+  .blob-saffron {
+    background: radial-gradient(closest-side, rgb(255 153 51 / 0.34), rgb(255 153 51 / 0));
+  }
+
+  .blob-green {
+    background: radial-gradient(closest-side, rgb(142 224 127 / 0.16), rgb(142 224 127 / 0));
+    animation-duration: 32s;
+    animation-direction: alternate-reverse;
+  }
+
+  [data-paused] .blob {
+    animation-play-state: paused;
+  }
+
+  /* Phones: one blob is enough. */
+  @media (max-width: 47.999rem) {
+    .blob + .blob {
+      display: none;
+    }
+  }
+
+  @keyframes blob-drift {
+    from {
+      transform: translate3d(-6%, -4%, 0) scale(1);
+    }
+    to {
+      transform: translate3d(8%, 6%, 0) scale(1.12);
+    }
+  }
+
+  /* ---------- Programme rail (#programmes) ----------
+   * One continuous track: intro panel, cards, end panel, all fixed widths and
+   * one gap. Native swipe rail by default; pinned (sticky frame, track moved
+   * with transform by ProgrammeRail.tsx) on large screens with motion allowed
+   * and JavaScript running. The pinned height is computed here from the same
+   * widths for the first paint and then measured by the script. */
+  .programme-section {
+    container-type: inline-size;
+    /* Arrive at the top of the section itself: the frame's padding clears the top bar. */
+    scroll-margin-top: calc(-1 * (var(--nav-h) + 16px));
+  }
+
+  .programme-rail {
+    --rail-gap: 16px;
+    --rail-start: var(--side);
+    --rail-end: var(--side);
+    --intro-w: min(85cqw, 30rem);
+    --card-w: clamp(17.5rem, 80cqw, 23.75rem);
+    --end-w: var(--card-w);
+  }
+
+  .programme-rail-frame {
+    display: flex;
+    min-height: 100svh;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: calc(var(--nav-h) + 32px);
+    padding-bottom: 32px;
+  }
+
+  .programme-rail-track {
+    /* The offset parent of the panels: offsetLeft is measured along the track. */
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    gap: var(--rail-gap);
+    padding: 4px var(--rail-end) 4px var(--rail-start);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--rail-start) var(--rail-end);
+    scrollbar-width: none;
+  }
+
+  .programme-rail-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .programme-rail-track > * {
+    flex: 0 0 auto;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  .programme-rail-intro {
+    display: flex;
+    width: var(--intro-w);
+    flex-direction: column;
+    justify-content: center;
+    padding-right: 8px;
+  }
+
+  .programme-card {
+    width: var(--card-w);
+    min-height: min(64svh, 32rem);
+  }
+
+  .programme-rail-end {
+    width: var(--end-w);
+  }
+
+  .programme-rail-progress {
+    height: 3px;
+    margin: 20px var(--rail-end) 0 var(--rail-start);
+    overflow: hidden;
+    background: var(--color-line-light);
+  }
+
+  @media (min-width: 48rem) {
+    .programme-rail {
+      --rail-gap: 24px;
+      --intro-w: clamp(22rem, 52cqw, 30rem);
+      --card-w: clamp(20rem, 46cqw, 26.25rem);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .programme-rail {
+      --intro-w: clamp(26.25rem, 38cqw, 37.5rem);
+      --card-w: clamp(20rem, 28cqw, 28.75rem);
+      /* Keep the end clear of the dot rail (44px wide, see DotRail.tsx) and never less than the page gutter. */
+      --rail-end: max(var(--side), calc(max(8px, var(--side) / 2 - 22px) + 52px));
+    }
+  }
+
+  .rail-hint-pinned {
+    display: none;
+  }
+
+  /* Pinned: the sticky frame shows the track; the outer box is as tall as the track is long. */
+  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+    html.js .programme-rail {
+      --rail-length: calc(
+        var(--rail-start) + var(--intro-w) + var(--count) * (var(--card-w) + var(--rail-gap)) + var(--rail-gap) +
+          var(--end-w) + var(--rail-end) - 100cqw
+      );
+      height: calc(100svh + max(0px, var(--rail-length)));
+    }
+
+    html.js .programme-rail-frame {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      min-height: 0;
+      /* clip, not hidden: a clipped box can never be scrolled by focus or script. */
+      overflow-x: clip;
+      padding-bottom: 28px;
+    }
+
+    html.js .programme-rail-view {
+      /* Cards slide out of view before they reach the dot rail. */
+      clip-path: inset(-50vh max(0px, calc(max(8px, var(--side) / 2 - 22px) + 52px)) -50vh -100vw);
+    }
+
+    html.js .programme-rail-track {
+      overflow: visible;
+      scroll-snap-type: none;
+      will-change: transform;
+    }
+
+    html.js .programme-card {
+      min-height: min(calc(100svh - var(--nav-h) - 140px), 42rem);
+    }
+
+    html.js .rail-hint-pinned {
+      display: block;
+    }
+
+    html.js .rail-hint-native {
+      display: none;
+    }
+  }
+
+  /* Text sits on the lower 40%: 85 to 95% dark green there. */
+  .card-scrim {
+    background: linear-gradient(0deg, rgb(6 32 10 / 0.95) 0%, rgb(6 32 10 / 0.86) 45%, rgb(6 32 10 / 0.25) 75%, rgb(6 32 10 / 0.1) 100%);
+  }
+
+  /* ---------- Slide-over panels (<dialog>: #privacy, #programme-<slug>) ---------- */
+  .slide-over {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(38rem, 100vw);
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-on-dark);
+    overflow: visible;
+  }
+
+  .slide-over::backdrop {
+    background: rgb(6 32 10 / 0.74);
+  }
+
+  .slide-over-panel {
+    position: relative;
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 18px 0 0 18px;
+    border-right: 0;
+  }
+
+  .slide-over[open] .slide-over-panel {
+    animation: slide-in 0.42s var(--ease-snap) both;
+  }
+
+  @keyframes slide-in {
+    from {
+      transform: translateX(104%);
+    }
+  }
+
+  /* Without JavaScript the panel opens through :target, on a solid fill. */
+  html:not(.js) .slide-over:target {
+    display: block;
+    z-index: 60;
+  }
+
+  html:not(.js) .slide-over-panel {
+    background: var(--color-panel-dark);
+  }
+}
+
+/* No backdrop-filter support, or the visitor asks for less transparency: solid panels. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-strong {
+    background: var(--color-panel-dark);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong {
+    background: var(--color-panel-dark);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ---------- Reel mode (?reel=1): clean frames for recordings ---------- */
+html.reel .reel-hide {
+  display: none !important;
+}
+
+/* The page reserves the dock's height, so the dock never covers content or the footer. */
+body {
+  padding-bottom: var(--dock-h);
+}
+
+html.reel body {
+  padding-bottom: 0;
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html.show-splash .splash {
+    display: none;
+  }
+
+  .hero-zoom,
+  .scroll-cue-line,
+  .blob {
+    animation: none;
+  }
+
+  /* The tour scrolls the page: not offered with reduced motion. */
+  .tour-button {
+    display: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- Print ---------- */
+/* Screen only: shown in print (the gym's name on a printed sample day). */
+.print-only {
+  display: none;
+}
+
+@media print {
+  /* "Print this day" (diet section): only the chosen sample day, black on white.
+     html.print-day is set by the button for the print only. */
+  html.print-day body * {
+    visibility: hidden;
+  }
+
+  html.print-day #sample-day,
+  html.print-day #sample-day * {
+    visibility: visible;
+  }
+
+  html.print-day #sample-day [data-print="hide"],
+  html.print-day #sample-day [data-print="hide"] * {
+    display: none !important;
+  }
+
+  html.print-day #sample-day article[hidden] {
+    display: none !important;
+  }
+
+  html.print-day,
+  html.print-day body {
+    background: var(--color-panel-light) !important;
+    padding: 0 !important;
+  }
+
+  html.print-day body::before {
+    display: none;
+  }
+
+  html.print-day #sample-day {
+    position: absolute;
+    inset: 0 0 auto 0;
+    padding: 0 !important;
+    background: var(--color-panel-light) !important;
+    color: var(--color-ink) !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  html.print-day #sample-day * {
+    color: var(--color-ink) !important;
+    border-color: var(--color-line-light) !important;
+  }
+
+  html.print-day .print-only {
+    display: block;
+  }
+
+  html.print-day #sample-day li {
+    break-inside: avoid;
+  }
+
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
 }
